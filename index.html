@@ -280,6 +280,15 @@ footer{border-top:1px solid #ffffff12;padding:24px 0 34px;color:var(--muted);fon
    <div class="admin-list" style="margin-top:12px"><strong>Banner halaman depan</strong><p class="admin-note">Pilih foto dari galeri HP untuk mengganti banner yang dilihat semua pengunjung.</p><div class="admin-form" style="margin-top:10px"><label class="wide">Pilih beberapa foto banner<input id="siteBannerFile" type="file" accept="image/*" multiple><small class="admin-note">Pilih maksimal 10 foto, masing-masing maksimal 10 MB. Foto akan berganti otomatis.</small></label><div class="admin-actions wide"><button class="admin-save" id="saveBanner" type="button">Simpan banner foto</button></div><label class="wide">Video background poster (MP4/WebM)<input id="siteBannerVideoFile" type="file" accept="video/mp4,video/webm"><small class="admin-note">Pilih 1 video maksimal 50 MB. Video diputar otomatis, tanpa suara, dan berulang.</small></label><div class="admin-actions wide"><button class="admin-save" id="saveBannerVideo" type="button">Simpan video poster</button><button class="admin-cancel" id="removeBannerVideo" type="button">Hapus video poster</button></div></div><div class="admin-note" id="bannerStatus" role="status"></div></div>
    <div class="admin-actions"><button class="admin-cancel" id="logoutButton" type="button">Keluar</button><span class="admin-note" id="adminIdentity"></span></div>
     <div class="admin-list" id="downloadStatsSection"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><strong>Statistik Download</strong><button class="admin-cancel" id="refreshDownloadStats" type="button">Perbarui</button></div><p class="admin-note">Hanya admin yang dapat melihat data ini.</p><div class="download-stats-grid"><div class="download-stat-card"><small>Total download</small><strong id="downloadTotal">—</strong></div><div class="download-stat-card"><small>Add-on dengan download</small><strong id="downloadedAddonCount">—</strong></div></div><div id="downloadStatsList" class="admin-note">Memuat statistik...</div></div>
+   <div class="admin-card" style="margin:0 0 14px;padding:14px;border:1px solid rgba(160,120,255,.35);border-radius:14px;background:rgba(130,90,220,.08)">
+    <strong>Impor otomatis dari Minecraft Marketplace</strong>
+    <p class="admin-note" style="margin:6px 0 10px">Tempel link halaman produk resmi Marketplace. Data yang tersedia akan diisi ke formulir sebagai draf untuk diperiksa.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+     <input id="marketplaceUrl" type="url" placeholder="https://www.minecraft.net/en-us/marketplace/..." style="flex:1;min-width:210px">
+     <button id="importMarketplace" type="button" class="admin-save">Ambil Data Otomatis</button>
+    </div>
+    <div id="marketplaceStatus" class="admin-note" role="status" style="margin-top:8px"></div>
+   </div>
    <form id="addonForm" class="admin-form">
     <input id="editId" type="hidden">
     <label>Nama add-on<input id="addonTitle" required maxlength="100" placeholder="Contoh: Better Animals"></label>
@@ -649,6 +658,8 @@ function resetForm() {
  form.reset();
  document.getElementById('editId').value = '';
  document.getElementById('addonPublished').checked = true;
+ document.getElementById('marketplaceUrl').value = '';
+ document.getElementById('marketplaceStatus').textContent = '';
  document.getElementById('addonVideo').value = '';
  document.getElementById('addonDetailImages').value = '';
  document.getElementById('addonSizeDisplay').value = '';
@@ -758,6 +769,7 @@ function editRow(row) {
  document.getElementById('addonCreator').value = d.creator || '';
  document.getElementById('addonDescription').value = d.description || '';
  document.getElementById('addonDownload').value = d.downloadUrl || '';
+ document.getElementById('marketplaceUrl').value = d.marketplaceUrl || '';
  document.getElementById('addonSizeDisplay').value = d.fileSizeLabel || (d.fileSizeBytes || d.fileSize ? formatFileSize(d.fileSizeBytes || d.fileSize) : '');
  document.getElementById('addonSizeHint').textContent = d.fileName ? 'File tersimpan: ' + d.fileName : 'Pilih file baru jika ingin memperbarui ukuran.';
  document.getElementById('addonPublished').checked = row.published !== false;
@@ -858,6 +870,7 @@ async function saveRow(event) {
   if (videoFile && videoFile.size > 50 * 1024 * 1024) throw new Error('Ukuran video maksimal 50 MB.');
   setStatus('Mengunggah file ke penyimpanan online...');
   const imagePath = imageFile ? await uploadAsset(imageFile,'images') : (oldData.imagePath || null);
+  const imageUrl = imageFile ? '' : (oldData.imageUrl || '');
   const filePath = addonFile ? await uploadAsset(addonFile,'addons') : (oldData.filePath || null);
   const videoPath = videoFile ? await uploadAsset(videoFile,'videos') : (oldData.videoPath || null);
   const uploadedDetailImages = [];
@@ -874,6 +887,8 @@ async function saveRow(event) {
    description,
    downloadUrl,
    imagePath,
+   imageUrl: imageFile ? '' : (form.dataset.marketplaceImageUrl || imageUrl),
+   marketplaceUrl: form.dataset.marketplaceSourceUrl || oldData.marketplaceUrl || '',
    filePath,
    videoPath,
    detailImages,
@@ -953,6 +968,40 @@ document.getElementById('addonFile').addEventListener('change', event => {
  const sizeInput = document.getElementById('addonSizeDisplay');
  if (file && !sizeInput.value.trim()) sizeInput.value = formatFileSize(file.size);
  document.getElementById('addonSizeHint').textContent = file ? 'Ukuran otomatis: ' + formatFileSize(file.size) + '. Kamu tetap bisa mengganti tulisan ukuran di atas.' : 'Tulis ukuran sesuai keinginan. Jika dikosongkan, ukuran file akan dihitung otomatis.';
+});
+document.getElementById('importMarketplace').addEventListener('click', async () => {
+ const button = document.getElementById('importMarketplace');
+ const status = document.getElementById('marketplaceStatus');
+ const url = document.getElementById('marketplaceUrl').value.trim();
+ if (!url) { status.textContent = 'Tempel link Marketplace terlebih dahulu.'; return; }
+ if (!(await checkAdmin())) { status.textContent = 'Silakan login sebagai admin.'; return; }
+ button.disabled = true;
+ status.textContent = 'Sedang mengambil data dari Minecraft Marketplace...';
+ try {
+  const { data, error } = await sb.functions.invoke('marketplace-import', { body: { url } });
+  if (error) throw error;
+  if (!data || data.error) throw new Error(data && data.error ? data.error : 'Data Marketplace tidak ditemukan.');
+  if (data.title) document.getElementById('addonTitle').value = String(data.title).slice(0,100);
+  if (data.description) document.getElementById('addonDescription').value = String(data.description).slice(0,500);
+  if (data.creator) document.getElementById('addonCreator').value = String(data.creator).slice(0,80);
+  if (data.category) document.getElementById('addonCategory').value = data.category;
+  document.getElementById('addonDownload').value = '';
+  document.getElementById('addonPublished').checked = false;
+  const imageInput = document.getElementById('addonImage');
+  if (data.image) {
+   // The public Marketplace image URL is retained as an image source; an uploaded cover can replace it later.
+   form.dataset.marketplaceImageUrl = data.image;
+  } else {
+   delete form.dataset.marketplaceImageUrl;
+  }
+  form.dataset.marketplaceSourceUrl = data.sourceUrl || url;
+  status.textContent = 'Data berhasil diambil. Periksa judul, deskripsi, kategori, dan sampul. Status publikasi dimatikan (draf). Link unduhan tetap kosong.';
+  if (data.image) status.textContent += ' Sampul ditemukan dan akan digunakan; unggah gambar sendiri jika ingin menggantinya.';
+  document.getElementById('addonTitle').scrollIntoView({behavior:'smooth',block:'center'});
+ } catch (error) {
+  console.error('Marketplace import error:', error);
+  status.textContent = 'Gagal mengambil data: ' + (error.message || String(error));
+ } finally { button.disabled = false; }
 });
 form.addEventListener('submit',saveRow);
 search.addEventListener('input',render);
