@@ -281,10 +281,10 @@ footer{border-top:1px solid #ffffff12;padding:24px 0 34px;color:var(--muted);fon
    <div class="admin-actions"><button class="admin-cancel" id="logoutButton" type="button">Keluar</button><span class="admin-note" id="adminIdentity"></span></div>
     <div class="admin-list" id="downloadStatsSection"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><strong>Statistik Download</strong><button class="admin-cancel" id="refreshDownloadStats" type="button">Perbarui</button></div><p class="admin-note">Hanya admin yang dapat melihat data ini.</p><div class="download-stats-grid"><div class="download-stat-card"><small>Total download</small><strong id="downloadTotal">—</strong></div><div class="download-stat-card"><small>Add-on dengan download</small><strong id="downloadedAddonCount">—</strong></div></div><div id="downloadStatsList" class="admin-note">Memuat statistik...</div></div>
    <div class="admin-card" style="margin:0 0 14px;padding:14px;border:1px solid rgba(160,120,255,.35);border-radius:14px;background:rgba(130,90,220,.08)">
-    <strong>Impor otomatis dari Minecraft Marketplace</strong>
-    <p class="admin-note" style="margin:6px 0 10px">Tempel link halaman produk resmi Marketplace. Data yang tersedia akan diisi ke formulir sebagai draf untuk diperiksa.</p>
+    <strong>Impor otomatis dari Bedrock DB / Marketplace</strong>
+    <p class="admin-note" style="margin:6px 0 10px">Tempel link halaman produk Bedrock DB (atau Marketplace resmi). Data produk yang tersedia akan diisi sebagai draf untuk diperiksa.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-     <input id="marketplaceUrl" type="url" placeholder="https://www.minecraft.net/en-us/marketplace/..." style="flex:1;min-width:210px">
+     <input id="marketplaceUrl" type="url" placeholder="https://bedrock-db.dev/item/UUID-produk" style="flex:1;min-width:210px">
      <button id="importMarketplace" type="button" class="admin-save">Ambil Data Otomatis</button>
     </div>
     <div id="marketplaceStatus" class="admin-note" role="status" style="margin-top:8px"></div>
@@ -978,7 +978,7 @@ document.getElementById('importMarketplace').addEventListener('click', async () 
  if (!url) { status.textContent = 'Tempel link Marketplace terlebih dahulu.'; return; }
  if (!(await checkAdmin())) { status.textContent = 'Silakan login sebagai admin.'; return; }
  button.disabled = true;
- status.textContent = 'Sedang mengambil data dari Minecraft Marketplace...';
+ status.textContent = 'Sedang mengambil data dari Bedrock DB / Marketplace...';
  try {
   const { data, error } = await sb.functions.invoke('marketplace-import', { body: { url } });
   if (error) throw error;
@@ -1001,7 +1001,7 @@ document.getElementById('importMarketplace').addEventListener('click', async () 
   if (data.image) status.textContent += ' Sampul ditemukan dan akan digunakan; unggah gambar sendiri jika ingin menggantinya.';
   document.getElementById('addonTitle').scrollIntoView({behavior:'smooth',block:'center'});
  } catch (error) {
-  console.error('Marketplace import error:', error);
+  console.error('Bedrock DB / Marketplace import error:', error);
   status.textContent = 'Gagal mengambil data: ' + (error.message || String(error));
  } finally { button.disabled = false; }
 });
