@@ -660,6 +660,8 @@ function resetForm() {
  document.getElementById('addonPublished').checked = true;
  document.getElementById('marketplaceUrl').value = '';
  document.getElementById('marketplaceStatus').textContent = '';
+ delete form.dataset.marketplaceImageUrl;
+ delete form.dataset.marketplaceSourceUrl;
  document.getElementById('addonVideo').value = '';
  document.getElementById('addonDetailImages').value = '';
  document.getElementById('addonSizeDisplay').value = '';
