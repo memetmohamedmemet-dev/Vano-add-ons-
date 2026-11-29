@@ -885,7 +885,10 @@ async function saveRow(event) {
   try { importedDetailImages = JSON.parse(form.dataset.marketplaceDetailImages || '[]'); } catch { importedDetailImages = []; }
   importedDetailImages = Array.isArray(importedDetailImages) ? importedDetailImages.filter(url => typeof url === 'string' && /^https:\/\//i.test(url)).slice(0,4) : [];
   const existingDetailImages = Array.isArray(oldData.detailImages) ? oldData.detailImages : [];
-  const detailImages = [...existingDetailImages, ...importedDetailImages.filter(url => !existingDetailImages.some(item => (typeof item === 'string' ? item : item.url || item.path) === url)), ...uploadedDetailImages];
+  const hasFreshMarketplaceGallery = Object.prototype.hasOwnProperty.call(form.dataset, 'marketplaceDetailImages');
+  const detailImages = hasFreshMarketplaceGallery
+   ? [...importedDetailImages.slice(0,4), ...uploadedDetailImages]
+   : [...existingDetailImages, ...uploadedDetailImages];
   const fileSizeBytes = addonFile ? addonFile.size : (oldData.fileSizeBytes || oldData.fileSize || null);
   const data = {
    category: categoryValue,
