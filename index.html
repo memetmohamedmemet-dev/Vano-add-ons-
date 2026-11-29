@@ -662,6 +662,7 @@ function resetForm() {
  document.getElementById('marketplaceStatus').textContent = '';
  delete form.dataset.marketplaceImageUrl;
  delete form.dataset.marketplaceSourceUrl;
+ delete form.dataset.marketplaceDetailImages;
  document.getElementById('addonVideo').value = '';
  document.getElementById('addonDetailImages').value = '';
  document.getElementById('addonSizeDisplay').value = '';
@@ -880,7 +881,11 @@ async function saveRow(event) {
    if (!detailImage.type.startsWith('image/')) throw new Error('Foto detail harus berupa file gambar.');
    uploadedDetailImages.push(await uploadAsset(detailImage,'detail-images'));
   }
-  const detailImages = [...(Array.isArray(oldData.detailImages) ? oldData.detailImages : []), ...uploadedDetailImages];
+  let importedDetailImages = [];
+  try { importedDetailImages = JSON.parse(form.dataset.marketplaceDetailImages || '[]'); } catch { importedDetailImages = []; }
+  importedDetailImages = Array.isArray(importedDetailImages) ? importedDetailImages.filter(url => typeof url === 'string' && /^https:\/\//i.test(url)) : [];
+  const existingDetailImages = Array.isArray(oldData.detailImages) ? oldData.detailImages : [];
+  const detailImages = [...existingDetailImages, ...importedDetailImages.filter(url => !existingDetailImages.some(item => (typeof item === 'string' ? item : item.url || item.path) === url)), ...uploadedDetailImages];
   const fileSizeBytes = addonFile ? addonFile.size : (oldData.fileSizeBytes || oldData.fileSize || null);
   const data = {
    category: categoryValue,
@@ -991,14 +996,17 @@ document.getElementById('importMarketplace').addEventListener('click', async () 
   document.getElementById('addonPublished').checked = false;
   const imageInput = document.getElementById('addonImage');
   if (data.image) {
-   // The public Marketplace image URL is retained as an image source; an uploaded cover can replace it later.
+   // Sampul dari sumber publik; foto unggahan sendiri tetap bisa menggantikannya.
    form.dataset.marketplaceImageUrl = data.image;
   } else {
    delete form.dataset.marketplaceImageUrl;
   }
+  const importedGallery = Array.isArray(data.detailImages) ? data.detailImages.filter(url => typeof url === 'string' && /^https:\/\//i.test(url)).slice(0,19) : [];
+  form.dataset.marketplaceDetailImages = JSON.stringify(importedGallery);
   form.dataset.marketplaceSourceUrl = data.sourceUrl || url;
-  status.textContent = 'Data berhasil diambil. Periksa judul, deskripsi, kategori, dan sampul. Status publikasi dimatikan (draf). Link unduhan tetap kosong.';
-  if (data.image) status.textContent += ' Sampul ditemukan dan akan digunakan; unggah gambar sendiri jika ingin menggantinya.';
+  status.textContent = 'Data berhasil diambil. Periksa judul, deskripsi, kategori, dan gambar. Status publikasi dimatikan (draf). Link unduhan tetap kosong.';
+  if (data.image) status.textContent += ' Sampul ditemukan.';
+  if (importedGallery.length) status.textContent += ' ' + importedGallery.length + ' foto detail ditemukan dan akan masuk ke galeri.';
   document.getElementById('addonTitle').scrollIntoView({behavior:'smooth',block:'center'});
  } catch (error) {
   console.error('Bedrock DB / Marketplace import error:', error);
