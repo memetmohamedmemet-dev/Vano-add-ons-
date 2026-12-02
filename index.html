@@ -305,7 +305,7 @@ footer{border-top:1px solid #ffffff12;padding:24px 0 34px;color:var(--muted);fon
     <label class="wide">File add-on (.mcaddon / .mcpack / .zip)<input id="addonFile" type="file" accept=".mcaddon,.mcpack,.zip,application/zip"></label>
     <label class="wide">Ukuran yang ditampilkan (bisa ditulis sendiri)<input id="addonSizeDisplay" type="text" maxlength="40" value="" placeholder="Contoh: 12 MB, 500 KB, atau 1.2 GB"><small class="admin-note" id="addonSizeHint">Tulis ukuran sesuai keinginan. Jika dikosongkan, ukuran file akan dihitung otomatis.</small></label>
     <label class="wide">Video preview (maksimal 50 MB)<input id="addonVideo" type="file" accept="video/*"></label>
-    <label class="wide">Foto detail (bisa pilih beberapa foto)<input id="addonDetailImages" type="file" accept="image/*" multiple></label>
+    <label class="wide">Foto detail (maksimal 6 foto)<input id="addonDetailImages" type="file" accept="image/*" multiple></label>
     <label class="wide" style="display:flex;align-items:center;gap:9px"><input id="addonPublished" type="checkbox" checked style="width:auto"> Tampilkan di katalog publik</label>
     <div class="admin-actions wide"><button class="admin-save" id="saveAddon" type="submit">Simpan add-on</button><button class="admin-cancel" id="cancelEdit" type="button">Batal edit</button></div>
    </form>
@@ -536,7 +536,7 @@ function openAddonDetail(row) {
  const tabs = document.createElement('div'); tabs.className = 'detail-tabs'; tabs.setAttribute('role','tablist');
  const panel = document.createElement('div'); panel.className = 'detail-tab-panel';
  const images = Array.isArray(d.detailImages) ? d.detailImages : [];
- const photoUrls = images.map(item => safeImageSource(typeof item === 'string' ? item : item.path || item.url)).filter(Boolean);
+ const photoUrls = images.slice(0,6).map(item => safeImageSource(typeof item === 'string' ? item : item.path || item.url)).filter(Boolean);
  const videoUrl = d.videoPath ? safeHttpUrl(fileUrl(d.videoPath)) : '';
  const tabItems = [{name:'Deskripsi',key:'description'}, ...(videoUrl ? [{name:'Video Preview',key:'video'}] : []), ...(photoUrls.length ? [{name:'Foto Detail',key:'photos'}] : [])];
  function showTab(key) {
@@ -894,18 +894,18 @@ async function saveRow(event) {
   const filePath = addonFile ? await uploadAsset(addonFile,'addons') : (oldData.filePath || null);
   const videoPath = videoFile ? await uploadAsset(videoFile,'videos') : (oldData.videoPath || null);
   const uploadedDetailImages = [];
-  for (const detailImage of detailImageFiles) {
+  for (const detailImage of detailImageFiles.slice(0,6)) {
    if (!detailImage.type.startsWith('image/')) throw new Error('Foto detail harus berupa file gambar.');
    uploadedDetailImages.push(await uploadAsset(detailImage,'detail-images'));
   }
   let importedDetailImages = [];
   try { importedDetailImages = JSON.parse(form.dataset.marketplaceDetailImages || '[]'); } catch { importedDetailImages = []; }
-  importedDetailImages = Array.isArray(importedDetailImages) ? importedDetailImages.filter(url => typeof url === 'string' && /^https:\/\//i.test(url)).slice(0,4) : [];
+  importedDetailImages = Array.isArray(importedDetailImages) ? importedDetailImages.filter(url => typeof url === 'string' && /^https:\/\//i.test(url) ).slice(0,6) : [];
   const existingDetailImages = Array.isArray(oldData.detailImages) ? oldData.detailImages : [];
   const hasFreshMarketplaceGallery = Object.prototype.hasOwnProperty.call(form.dataset, 'marketplaceDetailImages');
   const detailImages = hasFreshMarketplaceGallery
-   ? [...importedDetailImages.slice(0,4), ...uploadedDetailImages]
-   : [...existingDetailImages, ...uploadedDetailImages];
+   ? [...importedDetailImages, ...uploadedDetailImages].slice(0,6)
+   : [...existingDetailImages, ...uploadedDetailImages].slice(0,6);
   const fileSizeBytes = addonFile ? addonFile.size : (oldData.fileSizeBytes || oldData.fileSize || null);
   const data = {
    category: categoryValue,
@@ -1021,7 +1021,7 @@ document.getElementById('importMarketplace').addEventListener('click', async () 
   } else {
    delete form.dataset.marketplaceImageUrl;
   }
-  const importedGallery = Array.isArray(data.detailImages) ? data.detailImages.filter(url => typeof url === 'string' && /^https:\/\//i.test(url)).slice(0,4) : [];
+  const importedGallery = Array.isArray(data.detailImages) ? data.detailImages.filter(url => typeof url === 'string' && /^https:\/\//i.test(url) ).slice(0,6) : [];
   form.dataset.marketplaceDetailImages = JSON.stringify(importedGallery);
   form.dataset.marketplaceSourceUrl = data.sourceUrl || url;
   status.textContent = 'Data berhasil diambil. Periksa judul, deskripsi, kategori, dan gambar. Status publikasi dimatikan (draf). Link unduhan tetap kosong.';
