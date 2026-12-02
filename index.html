@@ -551,8 +551,8 @@ function openAddonDetail(row) {
     const probe = new Image();
     probe.onload = () => {
      if (probe.naturalWidth / Math.max(1,probe.naturalHeight) < 2.1 || !panel.contains(p)) return;
-     if (panel.querySelector('[data-panorama-url="'+CSS.escape(url)+'"]')) return;
-     const wrap=document.createElement('div'); wrap.className='detail-panorama-wrap'; wrap.dataset.panoramaUrl=url;
+     if (Array.from(panel.querySelectorAll('.detail-panorama-wrap')).some(el => el.dataset.panoramaIndex === String(index))) return;
+     const wrap=document.createElement('div'); wrap.className='detail-panorama-wrap'; wrap.dataset.panoramaIndex=String(index);
      const label=document.createElement('p'); label.className='detail-panorama-title'; label.textContent='Foto Panjang — geser ke kiri/kanan';
      const scroller=document.createElement('div'); scroller.className='detail-panorama-scroll';
      const img=document.createElement('img'); img.src=url; img.alt='Foto panorama '+(index+1); img.draggable=false;
@@ -571,7 +571,19 @@ function openAddonDetail(row) {
   } else if (key === 'photos') {
    if (photoUrls.length) {
     const gallery = document.createElement('div'); gallery.className = 'detail-gallery';
-    photoUrls.forEach((url,index) => { const img=document.createElement('img'); img.src=url; img.alt='Foto detail '+(index+1); img.loading='lazy'; gallery.appendChild(img); });
+    photoUrls.forEach((url,index) => {
+     const img=document.createElement('img'); img.src=url; img.alt='Foto detail '+(index+1); img.loading='lazy';
+     img.onload=() => {
+      if (img.naturalWidth / Math.max(1,img.naturalHeight) >= 2.1) {
+       img.remove();
+       if (!gallery.querySelector('img')) {
+        gallery.remove();
+        const none=document.createElement('div'); none.className='detail-no-video'; none.textContent='Foto detail biasa tidak tersedia. Foto panjang dapat dilihat di tab Deskripsi.'; panel.appendChild(none);
+       }
+      }
+     };
+     gallery.appendChild(img);
+    });
     panel.appendChild(gallery);
    } else {
     const none=document.createElement('div'); none.className='detail-no-video'; none.textContent='Foto detail belum tersedia.'; panel.appendChild(none);
