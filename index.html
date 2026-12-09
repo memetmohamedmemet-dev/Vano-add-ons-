@@ -1067,8 +1067,7 @@ document.getElementById('importMarketplace').addEventListener('click', async () 
   let categoryValue='';
   if(/skin/.test(cat))categoryValue='Skin';
   else if(/texture|resource/.test(cat))categoryValue='Texture';
-  else if(/addon|add-on|survival/.test(cat))categoryValue='Survival';
-  if(!categoryValue)throw new Error('Kategori produk tidak termasuk Add-On, Texture, atau Skin.');
+  else categoryValue='Survival';
   const payload={description:String(data.description||'').slice(0,500),image:data.image||'',detailImages:Array.isArray(data.detailImages)?data.detailImages.filter(x=>typeof x==='string'&&/^https:\/\//i.test(x)).slice(0,6):[],videoUrl:data.videoUrl||''};
   const {error:insertError}=await sb.from('bedrock_import_queue').upsert({
    source:'bedrock-db',source_id:match[1],source_url:url,title:String(data.title||'Produk Bedrock DB').slice(0,100),
