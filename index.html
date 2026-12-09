@@ -50,6 +50,7 @@ h1{font-size:clamp(34px,4.8vw,56px);line-height:1.02;letter-spacing:-2.5px;margi
 .float{position:absolute;border:1px solid #ffffff22;background:#181818e0;backdrop-filter:blur(10px);padding:11px 14px;border-radius:12px;font-size:11px;color:var(--mint);font-weight:800}.f1{top:34px;left:25px}.f2{right:22px;bottom:42px}.f3{right:30px;top:48px;color:var(--cyan)}
 .stats{display:flex;gap:24px;margin-top:21px}.stat strong{display:block;font-size:21px}.stat small{color:var(--muted);font-size:11px}
 .section{padding:35px 0 75px}.section-head{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:22px}.kicker{color:var(--green);font-size:11px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase}.section h2{font-size:30px;letter-spacing:-1px;margin:8px 0 0}.section-sub{color:var(--muted);font-size:13px;margin:8px 0 0}
+#updateCategoryWrap{padding:10px 12px;border:1px solid #bd8aff55;border-radius:12px;background:#241a30}#updateCategoryWrap small{display:block;font-size:11px;margin-top:6px;line-height:1.5}#updateCategory{display:block;width:100%;margin-top:7px;min-height:40px;background:#101010;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px}
 .category-chips{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:5px 2px 12px;margin:18px 0 8px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}.category-chips::-webkit-scrollbar{display:none}.category-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 15px;border:1px solid #bd8aff66;border-radius:999px;background:#241a30;color:#dfc7ff;font:inherit;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer;scroll-snap-align:start;transition:background .2s,border-color .2s,transform .2s}.category-chip span{font-size:18px;line-height:1}.category-chip:hover{border-color:#d7b5ff;transform:translateY(-1px)}.category-chip.active{background:#49305f;border-color:#c6a0ff;box-shadow:0 0 0 1px #bd8aff44;color:#ffffff}#category{display:block;min-height:44px;padding:0 14px;cursor:pointer}.tools{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 22px}.search{flex:1;min-width:210px;background:#101010;border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--text);outline:none;font:inherit}.search:focus{border-color:var(--green)}.filter{background:#101010;border:1px solid var(--line);border-radius:12px;color:var(--muted);padding:0 14px;font:inherit}
 .empty{border:1px dashed #604574;border-radius:20px;padding:48px 20px;text-align:center;background:linear-gradient(145deg,#20202099,#101010aa)}.empty-icon{margin:0 auto 15px;width:54px;height:54px;border-radius:17px;background:#ffffff12;display:grid;place-items:center;font-size:25px}.empty h3{margin:0 0 8px;font-size:18px}.empty p{color:var(--muted);font-size:13px;line-height:1.7;margin:0 auto;max-width:430px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.addon{background:linear-gradient(160deg,#14251f,#101010);border:1px solid var(--line);border-radius:17px;overflow:hidden;transition:.2s}.addon:hover{transform:translateY(-4px);border-color:#bd8aff88}.thumb{height:155px;background:linear-gradient(135deg,#3b2450,#24182f);display:grid;place-items:center;font-size:40px}.addon-body{padding:17px}.tag{color:var(--green);font-size:10px;font-weight:900;letter-spacing:1px;text-transform:uppercase}.addon h3{margin:8px 0;font-size:17px}.addon p{color:var(--muted);font-size:12px;line-height:1.6;min-height:38px}.addon .addon-summary{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;min-height:0;max-height:3.2em}.download{display:inline-block;margin-top:8px;color:#111111;background:var(--green);border-radius:9px;padding:10px 13px;font-size:11px;font-weight:900}
@@ -242,7 +243,7 @@ footer{border-top:1px solid #ffffff12;padding:24px 0 34px;color:var(--muted);fon
 <section class="hero-banner-section" id="beranda"><div class="hero-banner" id="heroBanner"><div class="hero-banner-placeholder"><strong>SELAMAT DATANG DI VANOADDONS</strong><span>Admin dapat mengganti foto banner melalui panel admin.</span></div></div></section>
 <section class="section" id="katalog">
  <div class="section-head"><div><div class="kicker">The collection</div><h1 class="catalog-main-title">JELAJAHI ADD-ON MINECRAFT BEDROCK</h1><p class="section-sub">Temukan dan download add-on Minecraft Bedrock gratis, mulai dari add-on survival, mobs, texture, skin, map, hingga MCPDL.</p></div><div class="catalog-head-actions"><span class="pill" id="count">0 ADD-ON</span><a class="whatsapp-channel" href="https://whatsapp.com/channel/0029VbBhbnZ8kyyPnLjOlo3N" target="_blank" rel="noopener noreferrer" aria-label="Buka Saluran WhatsApp VanoAddons" title="Saluran WhatsApp VanoAddons"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.04 3C8.9 3 3.1 8.78 3.1 15.9c0 2.28.6 4.5 1.74 6.45L3 29l6.84-1.79a12.94 12.94 0 0 0 6.2 1.58h.01c7.13 0 12.93-5.79 12.93-12.9A12.84 12.84 0 0 0 25.2 6.7 12.84 12.84 0 0 0 16.04 3Zm0 23.6h-.01a10.7 10.7 0 0 1-5.45-1.49l-.39-.23-4.06 1.06 1.08-3.95-.25-.4a10.65 10.65 0 0 1-1.64-5.69c0-5.9 4.81-10.7 10.73-10.7 2.86 0 5.55 1.11 7.57 3.13a10.62 10.62 0 0 1 3.14 7.56c0 5.9-4.81 10.7-10.72 10.7Zm5.88-8.02c-.32-.16-1.9-.94-2.2-1.05-.3-.11-.51-.16-.73.16-.21.32-.84 1.05-1.03 1.27-.19.21-.38.24-.7.08-.32-.16-1.36-.5-2.59-1.6-.96-.85-1.61-1.9-1.8-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.1-.21.05-.4-.03-.56-.08-.16-.73-1.75-1-2.4-.27-.63-.54-.55-.73-.56h-.62c-.22 0-.57.08-.87.4-.3.32-1.14 1.11-1.14 2.7s1.17 3.13 1.33 3.35c.16.21 2.3 3.5 5.57 4.9.78.34 1.39.55 1.86.7.78.25 1.49.22 2.05.13.63-.1 1.9-.78 2.17-1.54.27-.76.27-1.41.19-1.55-.08-.13-.3-.21-.62-.37Z"/></svg><span>Channel WhatsApp</span></a></div></div>
- <div class="category-chips" id="categoryChips" aria-label="Pilih kategori"><button type="button" class="category-chip" data-category="Survival"><span>⚒</span> Add-Ons</button><button type="button" class="category-chip" data-category="Tools"><span>✣</span> MCPDL</button><button type="button" class="category-chip" data-category="Map"><span>⬡</span> Worlds</button><button type="button" class="category-chip" data-category="Texture"><span>✥</span> Texture Packs</button><button type="button" class="category-chip" data-category="Skin"><span>♟</span> Skin</button><button type="button" class="category-chip" data-category="Update"><span>↻</span> Update</button><button type="button" class="category-chip" data-category="Mobs"><span>◉</span> Mobs</button><button type="button" class="category-chip" data-category="Other"><span>⋯</span> Lainnya</button></div>
+ <div class="category-chips" id="categoryChips" aria-label="Pilih kategori"><button type="button" class="category-chip" data-category="Update"><span>↻</span> Update</button><button type="button" class="category-chip" data-category="Survival"><span>⚒</span> Add-Ons</button><button type="button" class="category-chip" data-category="Tools"><span>✣</span> MCPDL</button><button type="button" class="category-chip" data-category="Map"><span>⬡</span> Worlds</button><button type="button" class="category-chip" data-category="Texture"><span>✥</span> Texture Packs</button><button type="button" class="category-chip" data-category="Skin"><span>♟</span> Skin</button><button type="button" class="category-chip" data-category="Mobs"><span>◉</span> Mobs</button><button type="button" class="category-chip" data-category="Other"><span>⋯</span> Lainnya</button></div>
  <div class="tools"><input class="search" id="search" type="search" placeholder="Cari nama add-on..." aria-label="Cari add-on"><select class="filter" id="category"><option value="all">Semua kategori</option><option value="Survival">Add-on</option><option value="Tools">MCPDL</option><option value="Skin">Skin</option><option value="Update">Update</option><option value="Texture">Texture</option><option value="Map">Worlds</option></select></div>
  <div id="catalogSections"></div>
  <div class="empty" id="empty"><div class="empty-icon">◇</div><h3>Katalog sedang disiapkan</h3><p>Add-on terbaru akan muncul di sini setelah ditambahkan. Kunjungi lagi untuk melihat koleksi VanoAddons.</p></div>
@@ -303,7 +304,8 @@ footer{border-top:1px solid #ffffff12;padding:24px 0 34px;color:var(--muted);fon
    <form id="addonForm" class="admin-form">
     <input id="editId" type="hidden">
     <label>Nama add-on<input id="addonTitle" required maxlength="100" placeholder="Contoh: Better Animals"></label>
-    <label>Kategori<select id="addonCategory"><option value="Survival">Add-on</option><option>Mobs</option><option value="Tools">MCPDL</option><option value="Skin">Skin</option><option value="Update">Update</option><option>Texture</option><option>Map</option><option>Other</option></select></label>
+    <label>Kategori<select id="addonCategory"><option value="Update">Update</option><option value="Survival">Add-on</option><option>Mobs</option><option value="Tools">MCPDL</option><option value="Skin">Skin</option><option>Texture</option><option>Map</option><option>Other</option></select></label>
+    <label id="updateCategoryWrap" style="display:none">Kategori kedua (opsional)<select id="updateCategory"><option value="">Tidak ada</option><option value="Survival">Add-on</option><option value="Tools">MCPDL</option><option value="Texture">Texture</option><option value="Skin">Skin</option><option value="Map">Worlds</option></select><small style="color:var(--muted)">Produk Update juga akan muncul di kategori yang dipilih.</small></label>
     <label>Pembuat / Creator (opsional)<input id="addonCreator" maxlength="80" placeholder="Contoh: Eco Studios"></label>
     <label class="wide">Deskripsi<textarea id="addonDescription" required maxlength="500" placeholder="Jelaskan fungsi add-on..."></textarea></label>
     <label>Link unduhan (opsional)<input id="addonDownload" type="url" placeholder="https://..."></label>
@@ -421,7 +423,8 @@ function render() {
   const title = String(row.title || '');
   const desc = String(d.description || '');
   const cat = String(d.category || 'Other');
-  return (title + ' ' + desc).toLowerCase().includes(q) && (c === 'all' || cat === c);
+  const secondary = String(d.updateCategory || '');
+  return (title + ' ' + desc).toLowerCase().includes(q) && (c === 'all' || cat === c || secondary === c);
  });
  document.getElementById('count').textContent = addonRows.length + ' ADD-ON';
  empty.style.display = visible.length ? 'none' : 'block';
@@ -436,11 +439,11 @@ function render() {
  sections.classList.toggle('list-mode', c !== 'all');
  sections.replaceChildren();
  const groups = [
+  {title:'UPDATE', category:'Update'},
   {title:'ADD-ONS', category:'Survival'},
   {title:'MCPDL', category:'Tools'},
   {title:'TEXTURE', category:'Texture'},
   {title:'SKIN', category:'Skin'},
-  {title:'UPDATE', category:'Update'},
   {title:'WORLDS', category:'Map'},
   {title:'MOBS', category:'Mobs'},
   {title:'LAINNYA', category:'Other'}
@@ -511,7 +514,7 @@ function render() {
   renderGroup(group, visible, true);
  } else {
   groups.forEach(group => {
-   const rows = visible.filter(row => String(dataOf(row).category || 'Other') === group.category);
+   const rows = visible.filter(row => { const d = dataOf(row); return String(d.category || 'Other') === group.category || (group.category !== 'Update' && String(d.updateCategory || '') === group.category); });
    renderGroup(group, rows, false);
   });
  }
@@ -761,11 +764,14 @@ async function loadAdminRows() {
  const groups = new Map();
  rows.forEach(row => {
   const d = dataOf(row);
-  const label = categoryLabel(d.category);
-  if (!groups.has(label)) groups.set(label, []);
-  groups.get(label).push({row,d});
+  const labels = [categoryLabel(d.category)];
+  if (d.category === 'Update' && d.updateCategory) labels.push(categoryLabel(d.updateCategory));
+  labels.forEach(label => {
+   if (!groups.has(label)) groups.set(label, []);
+   groups.get(label).push({row,d});
+  });
  });
- const preferredOrder = ['Add-on','MCPDL','Skin','Update','Texture','Map','Mobs','Other'];
+ const preferredOrder = ['Update','Add-on','MCPDL','Skin','Texture','Map','Mobs','Other'];
  const ordered = [...groups.entries()].sort((a,b) => {
   const ai = preferredOrder.indexOf(a[0]), bi = preferredOrder.indexOf(b[0]);
   return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
@@ -816,6 +822,8 @@ function editRow(row) {
  document.getElementById('editId').value = row.id;
  document.getElementById('addonTitle').value = row.title || '';
  document.getElementById('addonCategory').value = d.category || 'Other';
+ document.getElementById('updateCategory').value = d.updateCategory || '';
+ document.getElementById('updateCategoryWrap').style.display = d.category === 'Update' ? 'block' : 'none';
  document.getElementById('addonCreator').value = d.creator || '';
  document.getElementById('addonDescription').value = d.description || '';
  document.getElementById('addonDownload').value = d.downloadUrl || '';
@@ -902,6 +910,7 @@ async function saveRow(event) {
   const id = document.getElementById('editId').value;
   const title = document.getElementById('addonTitle').value.trim();
   const categoryValue = document.getElementById('addonCategory').value;
+  const updateCategoryValue = categoryValue === 'Update' ? document.getElementById('updateCategory').value : '';
   const description = document.getElementById('addonDescription').value.trim();
   const downloadInput = document.getElementById('addonDownload').value.trim();
   const downloadUrl = downloadInput ? safeHttpUrl(downloadInput) : '';
@@ -939,6 +948,7 @@ async function saveRow(event) {
   const fileSizeBytes = addonFile ? addonFile.size : (oldData.fileSizeBytes || oldData.fileSize || null);
   const data = {
    category: categoryValue,
+   updateCategory: updateCategoryValue,
    featured: oldData.featured === true,
    creator: document.getElementById('addonCreator').value.trim(),
    description,
@@ -1066,6 +1076,11 @@ document.getElementById('importMarketplace').addEventListener('click', async () 
 form.addEventListener('submit',saveRow);
 search.addEventListener('input',render);
 category.addEventListener('change',render);
+document.getElementById('addonCategory').addEventListener('change', event => {
+ const wrap = document.getElementById('updateCategoryWrap');
+ wrap.style.display = event.target.value === 'Update' ? 'block' : 'none';
+ if (event.target.value !== 'Update') document.getElementById('updateCategory').value = '';
+});
 document.getElementById('categoryChips').addEventListener('click', event => {
  const button = event.target.closest('.category-chip');
  if (!button) return;
