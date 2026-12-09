@@ -685,6 +685,8 @@ function closeAdmin() { overlay.classList.remove('open'); document.body.style.ov
 function resetForm() {
  form.reset();
  document.getElementById('editId').value = '';
+ document.getElementById('updateCategory').value = '';
+ document.getElementById('updateCategoryWrap').style.display = 'none';
  document.getElementById('addonPublished').checked = true;
  document.getElementById('marketplaceUrl').value = '';
  document.getElementById('marketplaceStatus').textContent = '';
