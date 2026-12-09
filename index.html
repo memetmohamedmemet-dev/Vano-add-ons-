@@ -114,9 +114,14 @@ footer{border-top:1px solid #ffffff12;padding:24px 0 34px;color:var(--muted);fon
 .download-stat-row strong{overflow-wrap:anywhere}
 .download-stat-row span{color:var(--green);white-space:nowrap;font-weight:900}
 .download-stats-toggle{display:block;margin-top:10px;padding:8px 11px;border:1px solid #bd8aff66;border-radius:9px;background:#241a30;color:#dfc7ff;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
-.admin-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff12}
-.admin-item strong{display:block;font-size:13px}.admin-item small{color:var(--muted);font-size:11px}
-.admin-item-actions{display:flex;gap:6px;flex-shrink:0}
+.admin-category-group{margin:14px 0 20px}
+.admin-category-title{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:900;margin:0 0 9px}
+.admin-category-title small{font-size:11px;color:var(--muted);font-weight:600}
+.admin-category-track{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,260px);gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px 2px 12px; scrollbar-width:thin}
+.admin-item{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:12px;min-width:0;min-height:132px;padding:13px;border:1px solid var(--line);border-radius:12px;background:#17111f;scroll-snap-align:start}
+.admin-item strong{display:block;font-size:13px;line-height:1.4;overflow-wrap:anywhere}.admin-item small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.admin-item-actions{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0}
+.admin-item-actions button{font-size:11px;padding:8px 9px}
 .admin-item button.danger{color:#ffc0b7}
 .admin-login{display:grid;gap:10px;max-width:440px}
 .admin-login input{background:#100b18;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);font:inherit}
@@ -751,36 +756,58 @@ async function loadAdminRows() {
  const holder = document.getElementById('adminItems');
  holder.replaceChildren();
  if (!rows.length) { holder.textContent = 'Belum ada add-on. Gunakan formulir di atas untuk menambahkan.'; return; }
+
+ const groups = new Map();
  rows.forEach(row => {
   const d = dataOf(row);
-  const item = document.createElement('div'); item.className='admin-item';
-  const info = document.createElement('div');
-  const title = document.createElement('strong'); title.textContent = row.title || 'Tanpa judul';
-  const sub = document.createElement('small'); sub.textContent = categoryLabel(d.category) + ' · ' + (row.published ? 'Terbit' : 'Disembunyikan');
-  info.append(title,sub);
-  const actions = document.createElement('div'); actions.className='admin-item-actions';
-  const feature = document.createElement('button'); feature.type='button';
-  feature.textContent = d.featured ? '★ Unggulan' : '☆ Jadikan unggulan';
-  feature.className = d.featured ? 'feature-active' : '';
-  feature.addEventListener('click', async () => {
-   feature.disabled = true;
-   try {
-    const updated = {...d,featured:!d.featured};
-    const {error} = await sb.from(TABLE).update({data:updated}).eq('id',row.id);
-    if (error) throw error;
-    await loadAdminRows();
-    await loadPublicAddons();
-    setStatus(updated.featured ? 'Add-on ditambahkan ke daftar unggulan.' : 'Status unggulan dihapus.');
-   } catch(error) {
-    setStatus('Gagal mengubah unggulan: ' + (error.message || String(error)),true);
-    feature.disabled = false;
-   }
+  const label = categoryLabel(d.category);
+  if (!groups.has(label)) groups.set(label, []);
+  groups.get(label).push({row,d});
+ });
+ const preferredOrder = ['Add-on','MCPDL','Skin','Texture','Map','Mobs','Other'];
+ const ordered = [...groups.entries()].sort((a,b) => {
+  const ai = preferredOrder.indexOf(a[0]), bi = preferredOrder.indexOf(b[0]);
+  return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
+ });
+
+ ordered.forEach(([label,items]) => {
+  const section = document.createElement('section'); section.className='admin-category-group';
+  const heading = document.createElement('div'); heading.className='admin-category-title';
+  const name = document.createElement('span'); name.textContent=label;
+  const count = document.createElement('small'); count.textContent=items.length+' item · Geser untuk melihat';
+  heading.append(name,count);
+  const track = document.createElement('div'); track.className='admin-category-track';
+  items.forEach(({row,d}) => {
+   const item = document.createElement('article'); item.className='admin-item';
+   const info = document.createElement('div');
+   const title = document.createElement('strong'); title.textContent = row.title || 'Tanpa judul';
+   const sub = document.createElement('small'); sub.textContent = row.published ? 'Terbit' : 'Disembunyikan';
+   info.append(title,sub);
+   const actions = document.createElement('div'); actions.className='admin-item-actions';
+   const feature = document.createElement('button'); feature.type='button';
+   feature.textContent = d.featured ? '★ Unggulan' : '☆ Unggulan';
+   feature.className = d.featured ? 'feature-active' : '';
+   feature.addEventListener('click', async () => {
+    feature.disabled = true;
+    try {
+     const updated = {...d,featured:!d.featured};
+     const {error} = await sb.from(TABLE).update({data:updated}).eq('id',row.id);
+     if (error) throw error;
+     await loadAdminRows();
+     await loadPublicAddons();
+     setStatus(updated.featured ? 'Add-on ditambahkan ke daftar unggulan.' : 'Status unggulan dihapus.');
+    } catch(error) {
+     setStatus('Gagal mengubah unggulan: ' + (error.message || String(error)),true);
+     feature.disabled = false;
+    }
+   });
+   const edit = document.createElement('button'); edit.type='button'; edit.textContent='Edit';
+   edit.addEventListener('click', () => editRow(row));
+   const del = document.createElement('button'); del.type='button'; del.textContent='Hapus'; del.className='danger';
+   del.addEventListener('click', () => deleteRow(row));
+   actions.append(feature,edit,del); item.append(info,actions); track.appendChild(item);
   });
-  const edit = document.createElement('button'); edit.type='button'; edit.textContent='Edit';
-  edit.addEventListener('click', () => editRow(row));
-  const del = document.createElement('button'); del.type='button'; del.textContent='Hapus'; del.className='danger';
-  del.addEventListener('click', () => deleteRow(row));
-  actions.append(feature,edit,del); item.append(info,actions); holder.appendChild(item);
+  section.append(heading,track); holder.appendChild(section);
  });
 }
 function editRow(row) {
