@@ -295,11 +295,6 @@ footer{border-top:1px solid #ffffff12;padding:24px 0 34px;color:var(--muted);fon
     </div>
     <div id="marketplaceStatus" class="admin-note" role="status" style="margin-top:8px"></div>
    </div>
-   <div class="admin-list" style="margin:0 0 14px">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong>Menunggu Pemeriksaan · Bedrock DB</strong><button class="admin-cancel" id="refreshBedrockQueue" type="button">Perbarui antrean</button></div>
-    <p class="admin-note">Produk impor disimpan sebagai antrean pribadi admin. Periksa dahulu sebelum diterbitkan.</p>
-    <div id="bedrockQueueItems" class="admin-note">Memuat antrean...</div>
-   </div>
    <form id="addonForm" class="admin-form">
     <input id="editId" type="hidden">
     <label>Nama add-on<input id="addonTitle" required maxlength="100" placeholder="Contoh: Better Animals"></label>
@@ -713,7 +708,6 @@ async function checkAdmin() {
  }
  showAdminState(true);
  await loadAdminRows();
- await loadBedrockQueue();
  try { await loadDownloadStats(); } catch (statsError) { console.error('VanoAddons stats error:', statsError); document.getElementById('downloadStatsList').textContent = 'Statistik belum tersedia. Jalankan SQL pengaturan statistik terlebih dahulu.'; }
  return true;
 }
@@ -749,54 +743,6 @@ async function loadDownloadStats() {
   });
   list.appendChild(toggle);
  }
-}
-async function loadBedrockQueue() {
- const holder=document.getElementById('bedrockQueueItems');
- if(!holder)return;
- holder.textContent='Memuat antrean...';
- const {data,error}=await sb.from('bedrock_import_queue').select('*').eq('status','pending').order('created_at',{ascending:false});
- if(error){holder.textContent='Antrean belum dapat dimuat: '+error.message;return;}
- holder.replaceChildren();
- if(!data||!data.length){holder.textContent='Belum ada produk yang menunggu pemeriksaan.';return;}
- data.forEach(row=>{
-  const card=document.createElement('div');card.className='admin-item';
-  const info=document.createElement('div');
-  const title=document.createElement('strong');title.textContent=row.title||'Tanpa judul';
-  const meta=document.createElement('small');meta.textContent=row.category+' · '+(row.creator||'Creator tidak diketahui');
-  const link=document.createElement('a');link.href=row.source_url;link.target='_blank';link.rel='noopener';link.textContent='Lihat sumber Bedrock DB';
-  info.append(title,meta,link);
-  const actions=document.createElement('div');actions.className='admin-item-actions';
-  const approve=document.createElement('button');approve.type='button';approve.className='admin-save';approve.textContent='Setujui & terbitkan';
-  approve.addEventListener('click',()=>approveBedrockQueue(row,approve));
-  const reject=document.createElement('button');reject.type='button';reject.className='danger';reject.textContent='Tolak';
-  reject.addEventListener('click',async()=>{
-   if(!confirm('Tolak produk "'+row.title+'"?'))return;
-   reject.disabled=true;
-   const {error}=await sb.from('bedrock_import_queue').update({status:'rejected',reviewed_at:new Date().toISOString()}).eq('id',row.id);
-   if(error){setStatus('Gagal menolak: '+error.message,true);reject.disabled=false;return;}
-   await loadBedrockQueue();setStatus('Produk ditolak.');
-  });
-  actions.append(approve,reject);card.append(info,actions);holder.append(card);
- });
-}
-async function approveBedrockQueue(row,button){
- if(!confirm('Terbitkan "'+row.title+'" ke katalog publik?'))return;
- button.disabled=true;
- try{
-  if(!(await checkAdmin()))throw new Error('Sesi admin tidak valid.');
-  const p=row.payload||{};
-  const d={
-   category:row.category,creator:row.creator||p.creator||'',description:p.description||'',
-   downloadUrl:'',imageUrl:p.image||'',imagePath:null,marketplaceUrl:row.source_url,
-   detailImages:Array.isArray(p.detailImages)?p.detailImages.slice(0,6):[],
-   videoUrl:p.videoUrl||'',featured:false,updatedAt:new Date().toISOString()
-  };
-  const {error}=await sb.from(TABLE).insert({title:row.title,data:d,published:true});
-  if(error)throw error;
-  const {error:queueError}=await sb.from('bedrock_import_queue').update({status:'approved',reviewed_at:new Date().toISOString()}).eq('id',row.id);
-  if(queueError)throw queueError;
-  await loadAdminRows();await loadPublicAddons();await loadBedrockQueue();setStatus('Produk berhasil diterbitkan.');
- }catch(e){setStatus('Gagal menerbitkan: '+(e.message||String(e)),true);button.disabled=false;}
 }
 async function loadAdminRows() {
  const { data, error } = await sb.from(TABLE).select('id,title,data,published').order('id',{ascending:false});
@@ -1053,34 +999,43 @@ document.getElementById('addonFile').addEventListener('change', event => {
  document.getElementById('addonSizeHint').textContent = file ? 'Ukuran otomatis: ' + formatFileSize(file.size) + '. Kamu tetap bisa mengganti tulisan ukuran di atas.' : 'Tulis ukuran sesuai keinginan. Jika dikosongkan, ukuran file akan dihitung otomatis.';
 });
 document.getElementById('importMarketplace').addEventListener('click', async () => {
- const button=document.getElementById('importMarketplace'),status=document.getElementById('marketplaceStatus');
- const url=document.getElementById('marketplaceUrl').value.trim();
- const match=url.match(/^https:\/\/bedrock-db\.dev\/item\/([0-9a-f-]{36})\/?$/i);
- if(!match){status.textContent='Masukkan link produk Bedrock DB yang valid.';return;}
- if(!(await checkAdmin())){status.textContent='Silakan login sebagai admin.';return;}
- button.disabled=true;status.textContent='Mengambil data produk...';
- try{
-  const {data,error}=await sb.functions.invoke('marketplace-import',{body:{url}});
-  if(error)throw error;
-  if(!data||data.error)throw new Error(data?.error||'Data produk tidak ditemukan.');
-  const cat=String(data.category||'').toLowerCase();
-  let categoryValue='';
-  if(/skin/.test(cat))categoryValue='Skin';
-  else if(/texture|resource/.test(cat))categoryValue='Texture';
-  else categoryValue='Survival';
-  const payload={description:String(data.description||'').slice(0,500),image:data.image||'',detailImages:Array.isArray(data.detailImages)?data.detailImages.filter(x=>typeof x==='string'&&/^https:\/\//i.test(x)).slice(0,6):[],videoUrl:data.videoUrl||''};
-  const {error:insertError}=await sb.from('bedrock_import_queue').upsert({
-   source:'bedrock-db',source_id:match[1],source_url:url,title:String(data.title||'Produk Bedrock DB').slice(0,100),
-   category:categoryValue,creator:String(data.creator||'').slice(0,80),payload,status:'pending'
-  },{onConflict:'source,source_id',ignoreDuplicates:true});
-  if(insertError)throw insertError;
-  status.textContent='Produk masuk antrean Menunggu Pemeriksaan. Tidak diterbitkan otomatis.';
-  await loadBedrockQueue();
- }catch(e){status.textContent='Gagal mengimpor: '+(e.message||String(e));}
- finally{button.disabled=false;}
+ const button = document.getElementById('importMarketplace');
+ const status = document.getElementById('marketplaceStatus');
+ const url = document.getElementById('marketplaceUrl').value.trim();
+ if (!url) { status.textContent = 'Tempel link Marketplace terlebih dahulu.'; return; }
+ if (!(await checkAdmin())) { status.textContent = 'Silakan login sebagai admin.'; return; }
+ button.disabled = true;
+ status.textContent = 'Sedang mengambil data dari Bedrock DB / Marketplace...';
+ try {
+  const { data, error } = await sb.functions.invoke('marketplace-import', { body: { url } });
+  if (error) throw error;
+  if (!data || data.error) throw new Error(data && data.error ? data.error : 'Data Marketplace tidak ditemukan.');
+  if (data.title) document.getElementById('addonTitle').value = String(data.title).slice(0,100);
+  if (data.description) document.getElementById('addonDescription').value = String(data.description).slice(0,500);
+  if (data.creator) document.getElementById('addonCreator').value = String(data.creator).slice(0,80);
+  if (data.category) document.getElementById('addonCategory').value = data.category;
+  document.getElementById('addonDownload').value = '';
+  document.getElementById('addonPublished').checked = false;
+  const imageInput = document.getElementById('addonImage');
+  if (data.image) {
+   // Sampul dari sumber publik; foto unggahan sendiri tetap bisa menggantikannya.
+   form.dataset.marketplaceImageUrl = data.image;
+  } else {
+   delete form.dataset.marketplaceImageUrl;
+  }
+  const importedGallery = Array.isArray(data.detailImages) ? data.detailImages.filter(url => typeof url === 'string' && /^https:\/\//i.test(url) ).slice(0,6) : [];
+  form.dataset.marketplaceDetailImages = JSON.stringify(importedGallery);
+  form.dataset.marketplaceSourceUrl = data.sourceUrl || url;
+  status.textContent = 'Data berhasil diambil. Periksa judul, deskripsi, kategori, dan gambar. Status publikasi dimatikan (draf). Link unduhan tetap kosong.';
+  if (data.image) status.textContent += ' Sampul ditemukan.';
+  if (importedGallery.length) status.textContent += ' ' + importedGallery.length + ' foto detail ditemukan dan akan masuk ke galeri.';
+  document.getElementById('addonTitle').scrollIntoView({behavior:'smooth',block:'center'});
+ } catch (error) {
+  console.error('Bedrock DB / Marketplace import error:', error);
+  status.textContent = 'Gagal mengambil data: ' + (error.message || String(error));
+ } finally { button.disabled = false; }
 });
-document.getElementById('refreshBedrockQueue').addEventListener('click',loadBedrockQueue);
-
+form.addEventListener('submit',saveRow);
 search.addEventListener('input',render);
 category.addEventListener('change',render);
 document.getElementById('categoryChips').addEventListener('click', event => {
