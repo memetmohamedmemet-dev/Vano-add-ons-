@@ -1,21 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
 <defs>
- <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#08090d"/><stop offset=".55" stop-color="#171020"/><stop offset="1" stop-color="#050609"/></linearGradient>
- <linearGradient id="red" x2="1" y2="1"><stop stop-color="#ff4249"/><stop offset="1" stop-color="#b90016"/></linearGradient>
- <linearGradient id="purple" x2="0" y2="1"><stop stop-color="#b36bff"/><stop offset="1" stop-color="#3a126f"/></linearGradient>
- <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#fff" stroke-opacity=".035"/></pattern>
- <filter id="glow"><feGaussianBlur stdDeviation="12"/></filter>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#21102f"/><stop offset=".55" stop-color="#100d1a"/><stop offset="1" stop-color="#07070a"/></linearGradient>
+ <pattern id="px" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M0 0h32v32H0zM32 32h32v32H32z" fill="#6b238d" opacity=".24"/><path d="M32 0h32v32H32zM0 32h32v32H0z" fill="#170d24" opacity=".7"/></pattern>
+ <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff2525"/><stop offset="1" stop-color="#b9000d"/></linearGradient>
 </defs>
-<rect width="1200" height="630" fill="url(#bg)"/><rect width="1200" height="630" fill="url(#grid)"/>
-<path d="M0 0H260L80 180H0ZM1200 0H940l180 180h80ZM0 630h270L80 450H0Zm1200 0H930l190-180h80Z" fill="url(#red)"/>
-<circle cx="1040" cy="260" r="180" fill="#7e29c7" opacity=".17" filter="url(#glow)"/>
-<g opacity=".9"><path d="M890 110h160v230H890z" fill="#160e22" stroke="#6f2db1" stroke-width="18"/><path d="M910 130h120v190H910z" fill="url(#purple)"/><path d="M925 145h90v160h-90z" fill="#bb75ff" opacity=".32"/></g>
-<g opacity=".55" fill="#4b2d66"><path d="M0 440l110-90 80 60 90-110 90 140v190H0z"/><path d="M820 470l90-130 80 70 90-120 120 110v230H820z"/></g>
-<g transform="translate(600 160)"><path d="M-190-84h380l-30 178h-320z" fill="#050507" stroke="#e31324" stroke-width="7"/><text x="-112" y="45" font-family="Arial Black,Arial,sans-serif" font-size="175" font-weight="900" fill="#fff">V</text><text x="10" y="45" font-family="Arial Black,Arial,sans-serif" font-size="175" font-weight="900" fill="#f20c1b">A</text></g>
-<text x="600" y="335" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="82" font-weight="900" letter-spacing="-3" fill="#fff">Vano<tspan fill="#ff1427">Addons</tspan></text>
-<rect x="260" y="365" width="680" height="76" rx="16" fill="#18131e" stroke="#e51b2c" stroke-width="4"/>
-<text x="600" y="418" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="49" font-weight="900" fill="#fff">MINECRAFT BEDROCK</text>
-<text x="600" y="493" text-anchor="middle" font-family="Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="3" fill="#eee">ADD-ONS  •  TEXTURE  •  SKIN  •  WORLDS</text>
-<text x="600" y="548" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" fill="#c9b7d8">MCPDL  •  UPDATE  |  Explore • Download • Enjoy</text>
-<path d="M90 580H1110" stroke="#e31324" stroke-width="4" opacity=".8"/>
+<rect width="1200" height="630" fill="url(#bg)"/><rect width="1200" height="630" fill="url(#px)"/>
+<path d="M100 190Q100 125 165 125H1035Q1100 125 1100 190V490Q1100 555 1035 555H165Q100 555 100 490Z" fill="#030305" stroke="#ed101c" stroke-width="13"/>
+<g font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="370" letter-spacing="-42">
+ <text x="285" y="445" fill="#f4f4f4">V</text><text x="580" y="445" fill="url(#red)">A</text>
+</g>
+<g transform="translate(920 118) rotate(12)">
+ <path d="M-110 28L-145-70L-65-18L-20-115L20-18L105-75L75 40Z" fill="#ffc928" stroke="#8b4c05" stroke-width="13" stroke-linejoin="round"/>
+ <path d="M-110 28H75L58 65H-92Z" fill="#e9a313" stroke="#8b4c05" stroke-width="9"/>
+ <circle cx="-108" cy="-49" r="17" fill="#ffe88a"/><circle cx="-20" cy="-94" r="17" fill="#ffe88a"/><circle cx="91" cy="-53" r="17" fill="#ffe88a"/>
+</g>
+<path d="M40 585H1160" stroke="#e91b28" stroke-width="5"/>
 </svg>
